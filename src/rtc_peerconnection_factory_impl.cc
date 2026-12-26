@@ -1,5 +1,6 @@
 #include "rtc_peerconnection_factory_impl.h"
 
+#include "passthrough_audio_encoder.h"
 #include "passthrough_video_encoder.h"
 
 #include "api/audio_codecs/builtin_audio_decoder_factory.h"
@@ -110,9 +111,15 @@ bool RTCPeerConnectionFactoryImpl::Initialize() {
     video_encoder_factory = std::make_unique<PassthroughVideoEncoderFactory>(
         std::move(video_encoder_factory));
 
+    // Opus streams whose PCM carries relayed packets are passed through;
+    // everything else is encoded by the wrapped factory.
+    webrtc::scoped_refptr<webrtc::AudioEncoderFactory> audio_encoder_factory =
+        webrtc::make_ref_counted<PassthroughAudioEncoderFactory>(
+            webrtc::CreateBuiltinAudioEncoderFactory());
+
     rtc_peerconnection_factory_ = CreatePeerConnectionFactory(
         network_thread_.get(), worker_thread_.get(), signaling_thread_.get(),
-        audio_device_module_, webrtc::CreateBuiltinAudioEncoderFactory(),
+        audio_device_module_, std::move(audio_encoder_factory),
         webrtc::CreateBuiltinAudioDecoderFactory(),
         std::move(video_encoder_factory),
 #if defined(USE_INTEL_MEDIA_SDK)
