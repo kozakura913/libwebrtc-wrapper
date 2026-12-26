@@ -32,6 +32,13 @@ enum class MediaSecurityType { kSRTP_None = 0, kSDES_SRTP, kDTLS_SRTP };
 
 enum class RTCMediaType { AUDIO, VIDEO, DATA, UNSUPPORTED };
 
+// Codec of a frame that passes through the encoded relay APIs.
+enum class RTCEncodedVideoCodec {
+  kUnknown = 0,
+  kH264,
+  kAV1,
+};
+
 using string = portable::string;
 
 // template <typename Key, typename T>
