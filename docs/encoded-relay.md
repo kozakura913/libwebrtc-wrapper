@@ -64,19 +64,17 @@ plugin.
 ## Build layout
 
 - `VERSIONS`: pinned WebRTC and webrtc-build commits, GN arguments, the
-  bundle release tag and the artifact tag, and the wrapper base commit used by
-  the API check.
-- `patches/core/add-webrtc-bundle-target.patch`: adds the `webrtc_bundle`
-  complete static library used by stage A.
+  artifact release tag, and the wrapper base commit used by the API check.
 - `patches/*.patch`: upstream WebRTC patches that this wrapper applies to the
   WebRTC tree (`custom_audio_source_m150`,
   `add_libwebrtc_build_target`, the Linux desktop-capture fix on Linux, and
   the Windows shared-mode sample-rate fix on Windows).
-- `scripts/stage_a.py`: builds the bundle (slow, run manually or from the
-  bundle workflow).
-- `scripts/stage_b.py`: builds and packages `libwebrtc.so` from a bundle. It
-  links against the sysroot libraries shipped in the bundle, so the result
-  keeps stage A's glibc baseline instead of the build host's.
+- `scripts/build_linux.py`: builds and packages `libwebrtc.so` with GN/Ninja
+  from the pinned webrtc-build scripts. It copies this checkout into the
+  WebRTC tree with the upstream Linux wrapper patches listed in the script
+  and uses the `gn_args` entries in `VERSIONS`. GN links against the sysroot
+  shipped in the checkout, so the result keeps that glibc baseline instead
+  of the build host's.
 - `scripts/stage_windows.py`: builds and packages the Windows x64 DLL with
   GN/Ninja from the pinned webrtc-build scripts. It copies this checkout into
   the WebRTC tree with the upstream Windows wrapper patches listed in
@@ -84,22 +82,15 @@ plugin.
   `use_rtti=true`, which the fork sources need and Chromium disables by
   default). The result has the upstream `libwebrtc-win-x64-release.zip` layout
   (`lib/libwebrtc.dll`, `lib/libwebrtc.dll.lib`, `include/`, `LICENSE`).
-- `scripts/verify.py`: compares exported symbols with the reference build.
 - `scripts/check_wrapper_api.py`: rejects standard library types in public
   headers changed relative to `wrapper_base_commit`.
-- `scripts/relay_detach_test.py`: builds and runs the native tests in `tests/`
-  against a bundle; each test file documents what it checks in its header.
-  `tests/relay_detach_contract_test.cc` also builds against the pre-fix patch,
-  where it fails.
 
 ## Releases
 
-`.github/workflows/libwebrtc-build.yml` builds the bundle when needed and
-publishes `libwebrtc-linux-x64-release.zip` and
-`libwebrtc-win-x64-release.zip` to the `artifact_tag` Release in this
-repository. `release_tag` is the persistent store and cache key for the stage A
-bundle; bump it when the WebRTC commit, the core GN patch, the GN args, or the
-bundle layout change. Wrapper-only changes reuse the cached bundle.
+`.github/workflows/libwebrtc-build.yml` builds and publishes
+`libwebrtc-linux-x64-release.zip` and `libwebrtc-win-x64-release.zip` to the
+`artifact_tag` Release in this repository. Every build is a full WebRTC
+build, so bump `artifact_tag` whenever the artifacts should be republished.
 
 flutter-webrtc's `third_party/libwebrtc_version.ini` must use this repository's
 release URL and pin `binary_version_linux` / `binary_version_windows` to the

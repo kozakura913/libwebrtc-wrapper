@@ -1,6 +1,5 @@
 {
-  "release_tag": "m150.7871.09-p5",
-  "artifact_tag": "m150.7871.09-p17",
+  "artifact_tag": "m150.7871.09-p18",
   "base_version": "m150.7871.09",
   "wrapper_base_commit": "030d6cb35cd9a90ed4309cd5da339922adcb6c4c",
   "repositories": {
@@ -12,11 +11,6 @@
       "url": "https://github.com/webrtc-sdk/webrtc-build",
       "commit": "3029d2c10199bdef1bd53d3942766bf6a26bc4f8"
     }
-  },
-  "bundle": {
-    "asset": "webrtc-bundle-linux-x64.tar.zst",
-    "url": "https://github.com/kozakura913/libwebrtc-wrapper/releases/download/m150.7871.09-p5/webrtc-bundle-linux-x64.tar.zst",
-    "sha256": ""
   },
   "gn_args": [
     "target_os=\"linux\"",
@@ -62,16 +56,5 @@
       "add_libwebrtc_build_target.patch",
       "allow_176k4_192k_shared_mode_formats.patch"
     ]
-  },
-  "clang": {
-    "revision": "",
-    "package": ""
-  },
-  "sysroot": {
-    "path": "",
-    "sha256": ""
-  },
-  "patches": {
-    "core/add-webrtc-bundle-target.patch": "fe0320aab993a542e6d4a43de2575c26f11e9cfed0298eeb514ebf6d419e9620"
   }
 }
