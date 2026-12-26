@@ -9,6 +9,13 @@ possible supported platforms
 - [x] Linux (x86,x64)
 - [x] Embedded Linux (armv7, arm64)
 
+## Encoded relay fork
+
+The `whip-relay-poc` branch carries the encoded relay changes used by the
+flutter-webrtc PoC and publishes prebuilt Linux/Windows x64 libraries from this
+repository's releases. See [docs/encoded-relay.md](docs/encoded-relay.md) for
+the change list, build scripts, and release layout.
+
 ## Note
 
 Use the https://github.com/webrtc-sdk/webrtc.git branch m144_release to compile.
