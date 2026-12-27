@@ -142,9 +142,21 @@ int PassthroughVideoEncoder::InitEncode(
   }
   if (codec_type_ == webrtc::kVideoCodecAV1 &&
       !IsL1T1(codec_settings->GetScalabilityMode())) {
+    // On Linux the delegate has no AV1 encoder, so the only AV1 format in
+    // the SDP is the L1T1-only one this factory appends, and
+    // `FallbackToDefaultScalabilityModeIfNotSupported()` rewrites a
+    // publisher's L1T3 to L1T1 before InitEncode runs. Windows builds carry
+    // libaom (enable_libaom=true): the delegate advertises AV1 with L1T3,
+    // no rewrite happens, and the sender configures L1T3 here (LiveKit
+    // always requests L1T3 for screen shares). Rejecting that left the
+    // sender encoderless and a Windows AV1 relay at zero frames sent. The
+    // relay itself forwards one spatial and one temporal layer and
+    // describes that L1T1 layout in the dependency descriptor, exactly
+    // like the H.264 path already does for any requested mode, so accept
+    // the config and note the effective mode.
     RTC_LOG(LS_WARNING)
-        << "PassthroughAV1 only supports L1T1; rejecting config";
-    return WEBRTC_VIDEO_CODEC_ERR_SIMULCAST_PARAMETERS_NOT_SUPPORTED;
+        << CodecName(codec_type_)
+        << " was configured with an SVC mode; relaying L1T1 regardless";
   }
 
   codec_settings_ = *codec_settings;

@@ -37,6 +37,12 @@ plugin.
   format advertises L1T1 in its `scalability_modes`, because
   `CheckScalabilityModeValues()` validates every `SetParameters()` carrying a
   mode against the negotiated codec and refuses modes that are not advertised.
+  On Windows the delegate already advertises AV1 (libaom) and H.264, so no
+  formats are appended there and the negotiated AV1 advertises L1T3: a
+  LiveKit screen share keeps its L1T3 through `SetParameters()`, reaches
+  `InitEncode()` (the `QueryCodecSupport()`-driven rewrite to L1T1 only fires
+  where the delegate lacks an AV1 encoder, i.e. Linux x64), and is accepted
+  there; the relay still forwards L1T1.
   Delta frames are held until a key frame only when the input timeline proves
   a hole: a gap in the sender's `source_sequence` (assigned by the custom video
   source), an NTP jump over 500 ms, or a failed `OnEncodedImage` call. A

@@ -1,5 +1,5 @@
 {
-  "artifact_tag": "m150.7871.09-p18",
+  "artifact_tag": "m150.7871.09-p19",
   "base_version": "m150.7871.09",
   "wrapper_base_commit": "030d6cb35cd9a90ed4309cd5da339922adcb6c4c",
   "repositories": {

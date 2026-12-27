@@ -19,7 +19,9 @@ class EncodedVideoFrameBuffer;
 // A VideoEncoder that forwards RTCVideoFrame::CreateEncoded() frames as an
 // EncodedImage without touching the H.264 or AV1 bitstream. The first frame
 // decides the mode: encoded frames relay, anything else switches to the
-// wrapped encoder. This build has no AV1 encoder, so AV1 always relays.
+// wrapped encoder. Whether a wrapped encoder exists depends on the build
+// (the Linux x64 archive carries no AV1 encoder; the Windows x64 archive
+// delegates AV1 to libaom), but the relay path is identical on both.
 class PassthroughVideoEncoder : public webrtc::VideoEncoder {
  public:
   PassthroughVideoEncoder(std::unique_ptr<webrtc::VideoEncoder> fallback,
